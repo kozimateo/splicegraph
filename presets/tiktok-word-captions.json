@@ -1,0 +1,103 @@
+{
+  "name": "TikTok word captions (example)",
+  "created": "2026-12-18",
+  "kind": [
+    "YouTube explainer / documentary pacing"
+  ],
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "aspect": "9:16",
+    "fps": 30.0,
+    "codec": "h264",
+    "bitrate_kbps": 636,
+    "duration_s": 75.0
+  },
+  "pacing": {
+    "avg_shot_s": 2.2,
+    "median_shot_s": 3.75,
+    "cuts_per_min": 14.4,
+    "punch_in_ratio": 0.5,
+    "flash_ratio": 0.06,
+    "hook_cuts_first_3s": 1,
+    "cut_on_beat": 0.53,
+    "transitions": {
+      "cut": 11,
+      "punch-in": 5,
+      "flash": 1
+    },
+    "camera_moves": {
+      "static": 6,
+      "handheld / subject motion": 6,
+      "zoom in": 5,
+      "zoom out": 1
+    }
+  },
+  "grade": {
+    "contrast": 0.87,
+    "black_lift": 0.0,
+    "midtone": 6.3,
+    "saturation": 1.73,
+    "shadows_tint": [
+      0.4,
+      -0.2
+    ],
+    "highlights_tint": [
+      22.8,
+      32.9
+    ],
+    "look": [
+      "saturated / vivid",
+      "dark / low-key"
+    ],
+    "palette": [
+      [
+        "#060303",
+        0.513
+      ],
+      [
+        "#432915",
+        0.159
+      ],
+      [
+        "#a8592a",
+        0.136
+      ],
+      [
+        "#843e13",
+        0.119
+      ],
+      [
+        "#bd8666",
+        0.045
+      ],
+      [
+        "#d8c1b3",
+        0.028
+      ]
+    ]
+  },
+  "captions": {
+    "enabled": true,
+    "kinds": [
+      "subtitle lines at the bottom",
+      "centre captions"
+    ],
+    "position": "centre",
+    "words_per_line": 2,
+    "size": 0.045,
+    "uppercase": true,
+    "colour": "#ffffff",
+    "outline": true,
+    "boxed": false,
+    "font": "Archivo Black",
+    "weight": "heavy"
+  },
+  "audio": {
+    "lufs": -14.3,
+    "bpm": 156.2,
+    "music": false,
+    "sfx_per_min": 32.0,
+    "speech_wpm": 150
+  }
+}

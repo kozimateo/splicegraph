@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Splicegraph: reverse-engineer any edit</title><meta name="description" content="Drop a video. Get its format, cuts, grade, captions, fonts, sound and a reusable style. Remake it or cut clips in that style.">
+<link rel="stylesheet" href="/static/app.css"><meta name="theme-color" content="#070709">
+<style>
+  .drop { border: 1px dashed var(--dim); padding: 28px; text-align: center; color: var(--muted); }
+  .drop.over { border-color: var(--hi); color: var(--hi); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+  .rep { display: grid; grid-template-columns: 170px 1fr; gap: 8px 16px; font-size: 14px; } .rep dt { color: var(--muted); font-family: var(--mono); font-size: 12px; padding-top: 2px; } .rep dd { margin: 0; }
+  @media (max-width: 640px) { .rep { grid-template-columns: 1fr; } .rep dd { margin-bottom: 8px; } }
+  .sw { display: flex; height: 34px; border: 1px solid var(--line); } .sw i { display: block; height: 100%; }
+  .strip { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 6px; } .strip figure { margin: 0; flex: 0 0 auto; } .strip img { height: 96px; display: block; border: 1px solid var(--line); }
+  .strip figcaption { font: 11px var(--mono); color: var(--faint); }
+  svg.tl { width: 100%; height: 86px; display: block; } .fit { display: grid; grid-template-columns: 130px 1fr 40px; gap: 6px 10px; align-items: center; font-size: 13px; }
+  .fit b { display: block; height: 6px; background: var(--surface-2); } .fit b i { display: block; height: 100%; background: var(--hi); }
+  .mom { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--line); } .mom:first-child { border-top: 0; }
+  .mom .t { font: 600 13px var(--mono); color: var(--hi); min-width: 110px; } .mom p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+  #log { font: 12px var(--mono); color: var(--muted); white-space: pre-wrap; } .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  select, input[type=text], input[type=number] { min-height: 38px; } video { width: 100%; max-height: 420px; background: #000; border: 1px solid var(--line); }
+  .clips a { display: block; font: 13px var(--mono); padding: 4px 0; }
+</style></head>
+<body>
+<header class="bs-head"><a href="/" class="wm">Splicegraph</a><span>Edit forensics</span></header>
+<main>
+  <div class="bs-code">edit reverse-engineering</div>
+  <div class="hero"><h1>Splicegraph</h1>
+    <p class="muted">Drop a clip or a full video. Splicegraph measures how it was made (format, export, cuts, zooms, grade, captions, fonts, sound) and saves it as a style you can apply to your own footage or to the best moments of a long video.</p></div>
+
+  <div class="drop card" id="drop"><input type="file" id="file" accept="video/*"><p>or drag a video here. Files stay on this computer.</p></div>
+  <div class="row" style="margin-top:10px">
+    <label><input type="checkbox" id="ocr" checked> read on-screen text</label>
+    <label><input type="checkbox" id="sp" checked> transcribe speech</label>
+    <select id="model" aria-label="Speech model"><option value="base">fast speech model</option><option value="small" selected>accurate speech model</option></select>
+    <button class="primary" id="go" disabled>Analyse</button>
+  </div>
+  <p id="log"></p><p id="err" class="v-dangerous"></p>
+
+  <section id="out" hidden>
+    <div class="grid2">
+      <div><video id="vid" controls playsinline></video></div>
+      <div class="card"><b class="mono">Platform fit</b><div class="fit" id="fit" style="margin-top:10px"></div></div>
+    </div>
+    <h2>Breakdown</h2><div class="card"><dl class="rep" id="rep"></dl></div>
+    <h2>Pacing</h2><div class="card"><svg class="tl" id="tl" viewBox="0 0 1000 86" preserveAspectRatio="none"></svg>
+      <p class="faint" style="font-size:12px;margin:6px 0 0">Each tick is a cut. Bars show cuts per 5 seconds. Red ticks are punch-in zooms, white are hard cuts.</p></div>
+    <h2>Look</h2><div class="card"><div class="sw" id="pal"></div><p class="muted" id="look" style="font-size:13px"></p><div class="strip" id="strip"></div></div>
+    <h2>Best moments</h2><div class="card" id="moms"></div>
+    <h2>Save this style</h2>
+    <div class="card row"><input type="text" id="sname" placeholder="style name, e.g. hormozi captions" style="flex:1 1 240px"><button id="save">Save style</button><span id="saved" class="muted mono"></span></div>
+  </section>
+
+  <h2>Make with a style</h2>
+  <div class="card">
+    <div class="row"><select id="style"></select>
+      <label>from <input type="number" id="a" value="0" step="0.1" style="width:90px"> s</label>
+      <label>to <input type="number" id="b" placeholder="end" step="0.1" style="width:90px"> s</label>
+      <label><input type="checkbox" id="caps" checked> captions</label>
+      <button id="remake" disabled>Remake range</button>
+      <button id="best" disabled>Cut 3 best moments</button></div>
+    <p class="faint" style="font-size:12px">Uses the uploaded video above. Reframes to the style's aspect, re-cuts on words or beats, adds punch-ins, matches the grade, burns styled captions and sets loudness.</p>
+    <div class="clips" id="clips"></div>
+  </div>
+</main>
+<footer>Splicegraph runs locally with FFmpeg, OpenCV, Tesseract and faster-whisper. Analyse only videos you have the right to use; remakes copy an edit style, not anyone's footage or music.</footer>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let up = null, res = null;
+async function api(url, body) { const r = await fetch(url, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {}); const j = await r.json(); if (!r.ok) throw new Error(j.detail || "Request failed"); return j; }
+async function wait(job, onDone) {
+  for (;;) { const j = await api("/api/job/" + job); $("#log").textContent = j.log.join("\n");
+    if (j.state === "done") return onDone(j.result); if (j.state === "error") { $("#err").textContent = j.error; return; }
+    await new Promise(r => setTimeout(r, 1500)); }
+}
+async function send(f) {
+  $("#err").textContent = ""; $("#log").textContent = "uploading " + f.name + " …";
+  const fd = new FormData(); fd.append("file", f);
+  const r = await fetch("/api/upload", {method: "POST", body: fd}); const j = await r.json();
+  if (!r.ok) { $("#err").textContent = j.detail; return; }
+  up = j; $("#log").textContent = "uploaded " + f.name; $("#go").disabled = false; $("#remake").disabled = !$("#style").value; $("#best").disabled = !$("#style").value;
+  $("#vid").src = "/media/" + up.id;
+}
+$("#file").onchange = e => e.target.files[0] && send(e.target.files[0]);
+const d = $("#drop"); d.ondragover = e => { e.preventDefault(); d.classList.add("over"); }; d.ondragleave = () => d.classList.remove("over");
+d.ondrop = e => { e.preventDefault(); d.classList.remove("over"); e.dataTransfer.files[0] && send(e.dataTransfer.files[0]); };
+$("#go").onclick = async () => { $("#go").disabled = true; try { const j = await api("/api/analyze", {id: up.id, ocr: $("#ocr").checked, speech: $("#sp").checked, model: $("#model").value}); await wait(j.job, render); } catch (e) { $("#err").textContent = e.message; } $("#go").disabled = false; };
+function render(r) {
+  res = r; $("#out").hidden = false;
+  $("#rep").innerHTML = r.report.map(x => `<dt>${esc(x.label)}</dt><dd>${esc(x.text)}</dd>`).join("");
+  $("#fit").innerHTML = r.file.platform_fit.map(p => `<span>${esc(p.platform)}</span><b title="${esc(p.notes.join('; '))}"><i style="width:${p.score}%"></i></b><span class="mono">${p.score}</span>`).join("");
+  const D = r.visual.duration, sh = r.visual.shots, cv = r.visual.pace.curve, mx = Math.max(1, ...cv.map(c => c.cuts));
+  let s = cv.map(c => `<rect x="${c.t / D * 1000}" y="${86 - c.cuts / mx * 60}" width="${5 / D * 1000 - 2}" height="${c.cuts / mx * 60}" fill="#29292b"/>`).join("");
+  s += sh.slice(1).map(x => `<line x1="${x.start / D * 1000}" x2="${x.start / D * 1000}" y1="0" y2="22" stroke="${x.transition === 'punch-in' ? '#e04e6a' : '#ececed'}" stroke-width="2"/>`).join("");
+  $("#tl").innerHTML = s;
+  $("#pal").innerHTML = r.visual.grade.palette.map(([c, w]) => `<i style="background:${c};width:${w * 100}%" title="${c}"></i>`).join("");
+  $("#look").textContent = r.visual.grade.look.join(" · ");
+  $("#strip").innerHTML = r.visual.thumbs.map(t => `<figure><img src="${t.jpg}" alt=""><figcaption>${t.t}s</figcaption></figure>`).join("");
+  $("#moms").innerHTML = (r.moments.length ? r.moments : []).map(m => `<div class="mom"><span class="t">${m.start.toFixed(1)}–${m.end.toFixed(1)}s</span><div><b>score ${m.score}</b> <span class="muted">${esc(m.why.join(", "))}</span><p>${esc(m.text)}</p></div><button data-a="${m.start}" data-b="${m.end}">use range</button></div>`).join("") || "<p class='muted'>Not enough speech or shots to rank moments.</p>";
+  document.querySelectorAll(".mom button").forEach(b => b.onclick = () => { $("#a").value = b.dataset.a; $("#b").value = b.dataset.b; $("#remake").focus(); });
+}
+$("#save").onclick = async () => { try { const j = await api("/api/style", {id: up.id, name: $("#sname").value || "my style"}); $("#saved").textContent = "saved as " + j.saved; loadStyles(j.saved); } catch (e) { $("#err").textContent = e.message; } };
+async function loadStyles(sel) { const st = await api("/api/styles"); $("#style").innerHTML = st.map(s => `<option value="${esc(s.id)}">${esc(s.name)} · ${esc((s.format || {}).aspect || "")} · ${esc((s.pacing || {}).cuts_per_min || "")} cuts/min</option>`).join("") || "<option value=''>no saved styles yet</option>"; if (sel) $("#style").value = sel; $("#remake").disabled = $("#best").disabled = !(up && $("#style").value); }
+async function make(best) {
+  if (!up) return; $("#clips").innerHTML = ""; const b = parseFloat($("#b").value);
+  try { const j = await api("/api/make", {id: up.id, style: $("#style").value, start: parseFloat($("#a").value) || 0, end: isNaN(b) ? null : b, captions: $("#caps").checked, best: best ? 3 : 0, model: $("#model").value});
+    await wait(j.job, r => { $("#clips").innerHTML = r.clips.map(c => `<a href="/files/${esc(c.file)}" download>${esc(c.file)}</a> <span class="faint">${c.start.toFixed(1)}–${(c.end ?? 0).toFixed ? (c.end || 0).toFixed(1) : ''}s</span>`).join(""); });
+  } catch (e) { $("#err").textContent = e.message; }
+}
+$("#remake").onclick = () => make(false); $("#best").onclick = () => make(true);
+loadStyles();
+</script>
+</body></html>
