@@ -2,7 +2,7 @@
 
 Reverse-engineer any edit. Drop in a short clip or a full video and Splicegraph measures how it was made, explains it in plain language, and saves it as a reusable **style**. Apply that style to your own footage, or let it find the best moments of a long video and cut them as ready-to-post clips in the same style.
 
-![Splicegraph cover](docs/cover.jpg)
+![Splicegraph cover](docs/cover.svg)
 
 ![Running Splicegraph interface](docs/interface.webp)
 
