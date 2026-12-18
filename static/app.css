@@ -468,8 +468,3 @@ body .leaflet-tooltip{background:#0b0c0d;color:white;border:1px solid #363737;bo
 #map{border:1px solid #38393a;border-radius:8px}
 @media(max-width:620px){header.bs-head span{font-size:10px}body main .board{grid-template-columns:1fr}body main .board aside{min-height:130px}body main .board section{min-width:0}main .row{flex-wrap:wrap}}
 
-/* Splicegraph theme */
-:root{--bg:#0d0b08;--surface:#16130e;--line:#2f2a20;--point:#ffb020;--hi:#f4f1ea;--good:#ffb020}
-html,body{background:#0d0b08}.bs-head .wm{font:700 20px/1 Arial;letter-spacing:-.04em;color:#ffb020!important}
-body main .card,main aside{background:#16130e;border-color:#2f2a20}body main button.primary{background:#ffb020;color:#0a0a0a;border-color:#ffb020}.bs-code:before{background:#ffb020}h2::after{background:#2f2a20}
-button.primary{background:var(--point)!important;color:#0a0a0a!important;border-color:var(--point)!important}
